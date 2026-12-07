@@ -2,54 +2,56 @@
 
 Shared Relational Rules for Set-Aware Complementary Recommendation.
 
-本包提供 SRR-Set 主模型及训练、验证和测试代码，不包含数据集、实验配置文件或预训练权重。
+This package contains the SRR-Set model and the code for training, validation, and testing. 
 
-## 环境
+## Environment
 
-原实验环境：Python 3.8.20、PyTorch 2.4.1、NumPy 1.23.5。先安装适配实际 CUDA 环境的 PyTorch，再安装项目依赖：
+The original experiments were conducted using Python 3.8.20, PyTorch 2.4.1, and NumPy 1.23.5. Install the PyTorch version compatible with your CUDA environment, then install the project dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 输入
+## Input
 
-模型输入为已选 API ID 的无序集合；训练使用正候选、未观测候选及关系图监督样本，测试对查询集合之外的全部 API 排序。
+The model takes an unordered set of selected API IDs as input. Training uses positive candidates, unobserved candidates, and relation graph supervision samples. During testing, the model ranks all APIs outside the query set.
 
-运行时使用 `--config` 指向已有的原实验 JSON 配置（本包不提供该文件）。配置中的 `data_root` 指向预处理数据根目录。在 `data_root/<dataset>/qa-split/1/` 中准备：
+Use `--config` to specify an existing experiment configuration file in JSON format. The `data_root` field in the configuration specifies the root directory of the preprocessed data. Prepare the following files under `data_root/<dataset>/qa-split/1/`:
 
 - `nshcar_beta_kg_evidence.npz`
-- `nshcar_projection_edges.npz`、`nshcar_projection_edges_manifest.json`
+- `nshcar_projection_edges.npz`, `nshcar_projection_edges_manifest.json`
 - `api_tag.pkl`
-- `train-queries.pkl`、`train-answers.pkl`
-- `valid-queries.pkl`、`valid-answers.pkl`
-- `test-queries.pkl`、`test-answers.pkl`（测试时使用）
+- `train-queries.pkl`, `train-answers.pkl`
+- `valid-queries.pkl`, `valid-answers.pkl`
+- `test-queries.pkl`, `test-answers.pkl` (required for testing)
 
-`data_root` 可使用绝对路径或相对于工程根目录的路径。仅加载可信来源的 pickle 文件。
+The `data_root` field accepts either an absolute path or a path relative to the project root. Load pickle files only from trusted sources.
 
-## 训练与测试
+## Training and Testing
 
-在工程根目录执行，以下 `/path/to/config.json` 为外部原实验配置的路径占位符，需替换为实际路径：
+Run the following commands from the project root. Replace `/path/to/config.json` with the actual path to the external experiment configuration file.
 
 ```bash
-# 训练
+# Training
 python -m srr_set.train --config /path/to/config.json --dataset PWA --phase train
 
-# 测试
+# Testing
 python -m srr_set.train --config /path/to/config.json --dataset PWA --phase test
 ```
 
-HGA 使用对应的外部配置并将 `PWA` 替换为 `HGA`。`--phase all` 可完成训练、验证和测试；`--phase check` 可检查输入。设备可通过 `--device cuda` 或 `--device cpu` 指定。测试须使用与训练一致的配置、数据、检查点及其训练记录；可通过 `--output-root` 指向原训练结果根目录。
+For HGA, use the corresponding external configuration file and replace `PWA` with `HGA`. Use `--phase all` to run training, validation, and testing, or `--phase check` to check the input data. Specify the computing device using `--device cuda` or `--device cpu`.
 
-## 源码
+Testing requires the same configuration and data used for training, along with the corresponding checkpoint and training record. Use `--output-root` to specify the root directory of the original training outputs.
 
-| 文件 | 功能 |
-| --- | --- |
-| `model.py` | Beta 编码、关系投影、逻辑算子、规则融合、集合聚合、评分及损失 |
-| `selection.py` | 可学习二值关系掩码与规则导出 |
-| `components.py` | 元数据编码与关系图读取 |
-| `beta.py` | Beta KL 散度 |
-| `qa.py` | 查询读取、负样本采样、均衡采样及辅助函数 |
-| `metrics.py` | 评价指标 |
-| `train.py` | 训练、验证、关系图采样、检查点与测试 |
-| `__init__.py` | 模型包入口 |
+## Source Code
+
+| File            | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `model.py`      | Beta encoding, relation projection, logical operators, rule fusion, set aggregation, candidate scoring, and loss functions |
+| `selection.py`  | Learnable binary relation masks and rule export              |
+| `components.py` | Metadata encoding and relation graph loading                 |
+| `beta.py`       | KL divergence between Beta distributions                     |
+| `qa.py`         | Query loading, negative sampling, balanced sampling, and utility functions |
+| `metrics.py`    | Evaluation metrics                                           |
+| `train.py`      | Training, validation, relation graph sampling, checkpoint management, and testing |
+| `__init__.py`   | Model package initialization                                 |
