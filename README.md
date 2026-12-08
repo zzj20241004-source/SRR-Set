@@ -1,6 +1,6 @@
 # SRR-Set
 
-Shared Relational Rules for Set-Aware Complementary Recommendation.
+Learning Shared Relational Rules for Set-Aware Complementary Recommendation.
 
 This package contains the SRR-Set model and the code for training, validation, and testing. 
 
